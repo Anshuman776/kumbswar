@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-noto), "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+  --font-display: var(--font-tiro), "Noto Serif Devanagari", "Nirmala UI", serif;
+}
+
+@theme {
+  --color-maroon-950: #2a0910;
+  --color-maroon-900: #430e19;
+  --color-maroon-800: #5c1523;
+  --color-maroon-700: #7a1f2e;
+  --color-saffron: #e07a1f;
+  --color-saffron-deep: #b4480b;
+  --color-ivory: #fcf7ec;
+  --color-cream: #f4e7cd;
+  --color-gold: #c79a45;
+  --color-gold-light: #e8cb8c;
+  --color-ink: #38201a;
+  --color-ink-soft: #6a4b3f;
+  --color-line: #e2cfa9;
+  --color-danger: #a3150f;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+  body { background: var(--color-ivory); color: var(--color-ink); line-height: 1.75; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.35; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-saffron); outline-offset: 3px; }
+  ::selection { background: var(--color-gold-light); color: var(--color-maroon-950); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@utility shell { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
+@utility arch { clip-path: url(#temple-arch); }
+
+/* Toran: the string of mango leaves and marigolds hung over a doorway */
+@utility toran {
+  height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='34'%3E%3Cpath d='M0 4h56' stroke='%23c79a45' stroke-width='3'/%3E%3Cpath d='M14 5c9 8 8 18 0 28-8-10-9-20 0-28z' fill='%235d6b2b'/%3E%3Cpath d='M14 8v21' stroke='%238a9748'/%3E%3Cg fill='%23e07a1f'%3E%3Ccircle cx='42' cy='8' r='7'/%3E%3Ccircle cx='42' cy='20' r='5' fill='%23e9a23b'/%3E%3C/g%3E%3Ccircle cx='42' cy='8' r='3' fill='%23b4480b'/%3E%3C/svg%3E") repeat-x center top;
+}
