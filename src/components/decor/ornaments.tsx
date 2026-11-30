@@ -52,7 +52,7 @@ export function Lotus({ className }: { className?: string }) {
 export function SectionHeading({ title, lead, light, className }: { title: string; lead?: string; light?: boolean; className?: string }) {
   return (
     <div className={cn("max-w-2xl", className)}>
-      <Lotus className={cn("mb-3 w-12", light ? "text-gold-light" : "text-saffron-deep")} />
+      <Lotus className={cn("mb-3 w-12", light ? "text-gold-light" : "text-maroon-800")} />
       <h2 className={cn("text-[2rem] sm:text-[2.75rem]", light ? "text-ivory" : "text-maroon-800")}>{title}</h2>
       {lead && <p className={cn("mt-3 text-lg", light ? "text-cream" : "text-ink-soft")}>{lead}</p>}
     </div>

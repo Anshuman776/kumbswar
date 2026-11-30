@@ -8,10 +8,10 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-saffron-deep text-white hover:bg-[#963a06]",
-        maroon: "bg-maroon-800 text-ivory hover:bg-maroon-950",
-        outline: "border border-maroon-700/50 text-maroon-800 hover:bg-cream",
-        outlineLight: "border border-gold-light/60 text-ivory hover:bg-ivory/10",
+        primary: "bg-maroon-800 text-ivory hover:bg-maroon-950",
+        bhagwa: "bg-bhagwa text-maroon-950 hover:bg-bhagwa-light",
+        outline: "border border-maroon-700/50 text-maroon-800 hover:bg-ivory/60",
+        outlineLight: "border border-maroon-900 bg-ivory text-maroon-900 hover:bg-cream",
       },
       size: { md: "min-h-11 px-5 py-2", lg: "min-h-13 px-7 py-3 text-lg" },
     },

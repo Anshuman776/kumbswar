@@ -19,9 +19,9 @@ export function Gallery({ categories, photos }: { categories: string[]; photos: 
   const step = (d: number) => setIndex((i) => (i === null ? null : (i + d + shown.length) % shown.length));
 
   return (
-    <section id="gallery" className="bg-maroon-900 py-18 text-ivory sm:py-24">
+    <section id="gallery" className="bg-bhagwa-light py-18 sm:py-24">
       <div className="shell">
-        <SectionHeading light title="फोटो गैलरी" />
+        <SectionHeading title="फोटो गैलरी" />
         <div role="group" aria-label="श्रेणी चुनें" className="mt-7 flex flex-wrap gap-2">
           {[ALL, ...categories].map((c) => (
             <button
@@ -29,7 +29,7 @@ export function Gallery({ categories, photos }: { categories: string[]; photos: 
               type="button"
               aria-pressed={filter === c}
               onClick={() => setFilter(c)}
-              className={cn("min-h-11 cursor-pointer rounded-md border px-4 py-1.5 transition-colors", filter === c ? "border-gold-light bg-gold-light text-maroon-950" : "border-gold/50 text-cream hover:bg-maroon-800")}
+              className={cn("min-h-11 cursor-pointer rounded-md border px-4 py-1.5 transition-colors", filter === c ? "border-maroon-800 bg-maroon-800 text-ivory" : "border-maroon-800 bg-ivory text-maroon-900 hover:bg-cream")}
             >
               {c}
             </button>
@@ -44,7 +44,7 @@ export function Gallery({ categories, photos }: { categories: string[]; photos: 
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-cream">गैलरी के वर्तमान चित्र प्रतीकात्मक हैं। धाम के कार्यक्रमों के चित्र शीघ्र जोड़े जाएँगे।</p>
+        <p className="mt-4 text-sm text-ink-soft">गैलरी के वर्तमान चित्र प्रतीकात्मक हैं। धाम के कार्यक्रमों के चित्र शीघ्र जोड़े जाएँगे।</p>
       </div>
       <Dialog.Root open={Boolean(active)} onOpenChange={(o) => !o && setIndex(null)}>
         <Dialog.Portal>

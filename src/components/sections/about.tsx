@@ -7,7 +7,7 @@ import { aboutParagraphs } from "@/content/site";
 
 export function About() {
   return (
-    <section id="about" className="bg-cream py-18 sm:py-24">
+    <section id="about" className="bg-bhagwa-light py-18 sm:py-24">
       <div className="shell grid items-center gap-12 lg:grid-cols-2">
         <Reveal>
           <figure>
@@ -22,7 +22,7 @@ export function About() {
           <div className="mt-6 space-y-4 text-lg">
             {aboutParagraphs.map((p) => <p key={p}>{p}</p>)}
           </div>
-          <Button asChild size="lg" variant="maroon" className="mt-8"><Link href="/about">और जानें</Link></Button>
+          <Button asChild size="lg" className="mt-8"><Link href="/about">और जानें</Link></Button>
         </div>
       </div>
     </section>

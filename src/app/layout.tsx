@@ -31,7 +31,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#2a0910" };
+export const viewport: Viewport = { themeColor: "#430e19" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
