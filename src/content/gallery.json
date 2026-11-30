@@ -1,0 +1,19 @@
+{
+  "categories": ["महाशिवरात्रि महोत्सव","वृक्षारोपण कार्यक्रम","भजन-कीर्तन","संस्कार शिविर","जनसेवा कार्यक्रम","गौ सेवा अभियान"],
+  "photos": [
+    {"src":"/images/gallery/shiv-mandir.jpg","category":"महाशिवरात्रि महोत्सव","alt":"त्र्यंबकेश्वर शिव मंदिर","representative":true,"width":1600,"height":1067},
+    {"src":"/images/gallery/ganga-aarti.jpg","category":"भजन-कीर्तन","alt":"गंगा घाट पर संध्या आरती","representative":true,"width":1421,"height":1440},
+    {"src":"/images/gallery/vriksharopan-1.jpg","category":"वृक्षारोपण कार्यक्रम","alt":"पौधा लगाती महिलाएँ","representative":true,"width":1072,"height":1600},
+    {"src":"/images/gallery/bhajan.jpg","category":"भजन-कीर्तन","alt":"हारमोनियम के साथ भजन गायन","representative":true,"width":1440,"height":1080},
+    {"src":"/images/gallery/gau-seva-1.jpg","category":"गौ सेवा अभियान","alt":"गौशाला में गाय","representative":true,"width":1600,"height":1205},
+    {"src":"/images/gallery/mahashivratri.jpg","category":"महाशिवरात्रि महोत्सव","alt":"महाशिवरात्रि पर प्रकाशित मंदिर","representative":true,"width":1600,"height":1200},
+    {"src":"/images/gallery/sanskar-1.jpg","category":"संस्कार शिविर","alt":"एकत्र बैठे विद्यार्थी","representative":true,"width":1600,"height":1200},
+    {"src":"/images/gallery/chikitsa.jpg","category":"जनसेवा कार्यक्रम","alt":"निःशुल्क चिकित्सा शिविर","representative":true,"width":1600,"height":1063},
+    {"src":"/images/gallery/vriksharopan-2.jpg","category":"वृक्षारोपण कार्यक्रम","alt":"विद्यार्थियों के साथ पौधारोपण","representative":true,"width":1404,"height":1600},
+    {"src":"/images/gallery/aarti.jpg","category":"भजन-कीर्तन","alt":"धूप-दीप के साथ गंगा आरती","representative":true,"width":1600,"height":1067},
+    {"src":"/images/gallery/gau-seva-2.jpg","category":"गौ सेवा अभियान","alt":"गौशाला में चारा खाती गायें","representative":true,"width":1600,"height":1205},
+    {"src":"/images/gallery/jan-seva.jpg","category":"जनसेवा कार्यक्रम","alt":"ग्रामीण विद्यालय में बच्चों को भोजन","representative":true,"width":1600,"height":1200},
+    {"src":"/images/gallery/kirtan.jpg","category":"भजन-कीर्तन","alt":"बच्चों के साथ कीर्तन","representative":true,"width":1600,"height":1067},
+    {"src":"/images/gallery/sanskar-2.jpg","category":"संस्कार शिविर","alt":"सभा में बैठे विद्यार्थी","representative":true,"width":1600,"height":1063}
+  ]
+}
