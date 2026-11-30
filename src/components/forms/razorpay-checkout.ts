@@ -45,7 +45,7 @@ export async function openCheckout(input: CheckoutInput): Promise<"submitted" | 
     new Razorpay({
       ...input,
       currency: "INR",
-      theme: { color: "#5c1523" },
+      theme: { color: "#700018" },
       handler: () => resolve("submitted"),
       modal: { ondismiss: () => resolve("dismissed") },
     }).open();

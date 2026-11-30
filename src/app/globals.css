@@ -6,21 +6,21 @@
 }
 
 @theme {
-  --color-maroon-950: #2a0910;
-  --color-maroon-900: #430e19;
-  --color-maroon-800: #5c1523;
-  --color-maroon-700: #7a1f2e;
+  --color-maroon-950: #4d0010;
+  --color-maroon-900: #650015;
+  --color-maroon-800: #700018;
+  --color-maroon-700: #85001d;
   --color-bhagwa: #f58f29;
   --color-bhagwa-light: #fbb05c;
   --color-saffron: #e07a1f;
   --color-saffron-deep: #b4480b;
   --color-ivory: #fcf7ec;
-  --color-cream: #f4e7cd;
-  --color-gold: #c79a45;
-  --color-gold-light: #e8cb8c;
-  --color-ink: #2a0910;
-  --color-ink-soft: #4c1a14;
-  --color-line: #e2cfa9;
+  --color-cream: #fff0d6;
+  --color-gold: #ffc94d;
+  --color-gold-light: #ffe3a0;
+  --color-ink: #1a0307;
+  --color-ink-soft: #3a0410;
+  --color-line: #f3c9a0;
   --color-danger: #a3150f;
 }
 
@@ -39,5 +39,5 @@
 /* Toran: the string of mango leaves and marigolds hung over a doorway */
 @utility toran {
   height: 34px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='34'%3E%3Cpath d='M0 4h56' stroke='%237a1f2e' stroke-width='3'/%3E%3Cpath d='M14 5c9 8 8 18 0 28-8-10-9-20 0-28z' fill='%233f5a1c'/%3E%3Cpath d='M14 8v21' stroke='%2386a04a'/%3E%3Cg fill='%23fff3cf'%3E%3Ccircle cx='42' cy='8' r='7'/%3E%3Ccircle cx='42' cy='20' r='5' fill='%23ffdf6b'/%3E%3C/g%3E%3Ccircle cx='42' cy='8' r='3' fill='%237a1f2e'/%3E%3C/svg%3E") repeat-x center top;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='34'%3E%3Cpath d='M0 4h56' stroke='%2385001d' stroke-width='3'/%3E%3Cpath d='M14 5c9 8 8 18 0 28-8-10-9-20 0-28z' fill='%233f5a1c'/%3E%3Cpath d='M14 8v21' stroke='%2386a04a'/%3E%3Cg fill='%23fff3cf'%3E%3Ccircle cx='42' cy='8' r='7'/%3E%3Ccircle cx='42' cy='20' r='5' fill='%23ffdf6b'/%3E%3C/g%3E%3Ccircle cx='42' cy='8' r='3' fill='%2385001d'/%3E%3C/svg%3E") repeat-x center top;
 }

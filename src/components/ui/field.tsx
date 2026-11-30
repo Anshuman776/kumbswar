@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-md border border-[#b99b6b] bg-white px-4 py-2.5 text-base text-ink placeholder:text-ink-soft/70 aria-invalid:border-danger";
+  "w-full rounded-md border border-[#a3405a] bg-white px-4 py-2.5 text-base text-ink placeholder:text-ink-soft/70 aria-invalid:border-danger";
 
 interface Base { name: string; label: string; error?: string; hint?: string }
 

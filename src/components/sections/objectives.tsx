@@ -5,7 +5,7 @@ import { objectives } from "@/content/site";
 export function Objectives() {
   return (
     <section id="objectives" className="relative overflow-hidden py-18 sm:py-24">
-      <Mandala className="absolute -top-60 -right-60 size-[40rem] text-maroon-800/20" />
+      <Mandala className="absolute -top-60 -right-60 size-[40rem] text-ivory/45" />
       <div className="shell relative">
         <SectionHeading title="हमारे प्रमुख उद्देश्य" />
         <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">

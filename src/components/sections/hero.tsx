@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button";
 export function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-bhagwa text-maroon-950">
-      <Image src="/images/sangam-sunset.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[50%_60%] opacity-60" />
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-bhagwa via-bhagwa to-bhagwa/55" />
       <div className="toran" />
       <div className="shell grid items-end gap-10 pt-8 lg:min-h-[calc(100svh-6.7rem)] lg:grid-cols-[1.12fr_.88fr] lg:gap-14">
         <div className="pb-2 lg:self-center lg:py-12">
@@ -26,9 +24,9 @@ export function Hero() {
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-[29rem]">
-          <Mandala className="absolute top-1/2 left-1/2 -z-10 size-[150%] -translate-1/2 text-maroon-800/45" />
+          <Mandala className="absolute top-1/2 left-1/2 -z-10 size-[150%] -translate-1/2 text-ivory/80" />
           <div className="arch bg-maroon-900 p-[4px] pb-0">
-            <div className="arch bg-gold-light p-2.5 pb-0">
+            <div className="arch bg-ivory p-2.5 pb-0">
               <div className="arch relative aspect-[4/5] lg:max-h-[74svh] lg:w-full">
                 <Image src="/images/hero-shiva-dham.jpg" alt="ध्यानमग्न भगवान शिव की प्रतिमा" fill priority sizes="(min-width: 1024px) 464px, 90vw" className="object-cover" />
                 <div className="absolute inset-0 bg-linear-to-t from-maroon-950/25 to-transparent" />

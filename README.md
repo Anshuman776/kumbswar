@@ -47,5 +47,5 @@ Hostinger shared hosting does not run PostgreSQL or FastAPI: use a hosted Postgr
 Add photos to `public/images/gallery` and entries to `src/content/gallery.json` (with pixel width and height; `representative: false` for the Dham's own photos). Use a **new filename** when replacing a photo, because optimised images are cached. Current photos are openly licensed; keep `/credits` while they are used.
 
 ## Before launch
-- Set real contact details and confirm the official website address.
+- Set the real phone number (`CONTACT_PHONE`).
 - Have the three policy pages reviewed by the trust or its adviser.

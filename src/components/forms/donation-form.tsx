@@ -28,7 +28,7 @@ async function waitForConfirmation(id: string): Promise<Status | null> {
 }
 
 const pill =
-  "flex min-h-12 cursor-pointer items-center justify-center rounded-md border border-[#b99b6b] bg-white px-3 text-center font-medium transition-colors peer-checked:border-maroon-800 peer-checked:bg-maroon-800 peer-checked:text-ivory peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-saffron";
+  "flex min-h-12 cursor-pointer items-center justify-center rounded-md border border-[#a3405a] bg-white px-3 text-center font-medium transition-colors peer-checked:border-maroon-800 peer-checked:bg-maroon-800 peer-checked:text-ivory peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-saffron";
 
 export function DonationForm({ enabled }: { enabled: boolean }) {
   const { errors, state, setState, collect, showErrors } = useForm();
@@ -90,8 +90,8 @@ export function DonationForm({ enabled }: { enabled: boolean }) {
     <form ref={formRef} noValidate onSubmit={onSubmit} className="space-y-6">
       <Honeypot />
       {!enabled && (
-        <p className="flex gap-3 rounded-md border border-gold bg-cream px-4 py-3">
-          <Info aria-hidden className="mt-1 size-5 shrink-0 text-saffron-deep" />
+        <p className="flex gap-3 rounded-md border border-maroon-800 bg-cream px-4 py-3">
+          <Info aria-hidden className="mt-1 size-5 shrink-0 text-maroon-800" />
           ऑनलाइन सहयोग सुविधा शीघ्र प्रारंभ होगी। तब तक सहयोग हेतु कृपया हमसे संपर्क करें।
         </p>
       )}

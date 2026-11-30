@@ -8,13 +8,13 @@ export function siteUrl(): string {
 
 export function contactInfo() {
   const phone = read("CONTACT_PHONE");
-  const email = read("CONTACT_EMAIL");
-  const website = read("CONTACT_WEBSITE") ?? "www.kumbheshwarmahadev.org";
+  const email = read("CONTACT_EMAIL") ?? "donations@kumbhswar365birth.com";
+  const website = read("CONTACT_WEBSITE") ?? "kumbhswar365birth.com";
   const map = read("GOOGLE_MAPS_EMBED_URL");
   return {
-    // Placeholders are shown as text; links exist only once real values are configured.
+    // The phone placeholder is plain text until a real number is configured.
     phone: { label: phone ?? "XXXXX XXXXX", href: phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined },
-    email: { label: email ?? "yourmail@gmail.com", href: email ? `mailto:${email}` : undefined },
+    email: { label: email, href: `mailto:${email}` },
     website: { label: website.replace(/^https?:\/\//, ""), href: `https://${website.replace(/^https?:\/\//, "")}` },
     mapEmbedUrl: map?.startsWith("https://www.google.com/maps/embed") ? map : undefined,
   };
