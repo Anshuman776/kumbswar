@@ -6,7 +6,8 @@ const links = [
   ["Privacy Policy", "/privacy-policy"],
   ["Terms and Conditions", "/terms"],
   ["Donation Policy", "/donation-policy"],
-  ["Contact Us", "/#contact"],
+  ["Contact Us", "/contact"],
+  ["सहयोग करें", "/donate"],
   ["चित्र श्रेय", "/credits"],
 ] as const;
 

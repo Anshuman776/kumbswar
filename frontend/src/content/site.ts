@@ -8,13 +8,15 @@ export const site = {
     "Shri Kumbheshwar Mahadev Dham, Prayagraj — a spiritual and social welfare organisation devoted to Sanatan culture, education, values and service.",
 } as const;
 
+/** Labels and order are fixed by the project brief. */
 export const navItems = [
   { label: "Home", href: "/" },
-  { label: "हमारे बारे में", href: "/#about" },
-  { label: "हमारी गतिविधियाँ", href: "/#activities" },
-  { label: "फोटो गैलरी", href: "/#gallery" },
-  { label: "सदस्य बनें", href: "/#join" },
-  { label: "संपर्क करें", href: "/#contact" },
+  { label: "Photo Gallery", href: "/gallery" },
+  { label: "About Us", href: "/about" },
+  { label: "Member Details", href: "/members" },
+  { label: "Contact Us", href: "/contact" },
+  { label: "Member Login", href: "/login" },
+  { label: "Become a Member", href: "/register" },
 ] as const;
 
 export const objectives = [

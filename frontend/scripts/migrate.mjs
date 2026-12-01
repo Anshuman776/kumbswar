@@ -15,7 +15,7 @@ await client.connect();
 try {
   await client.query("SELECT pg_advisory_lock(365108)");
   await client.query("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz DEFAULT now())");
-  const dir = new URL("../database/migrations/", import.meta.url);
+  const dir = new URL("../../database/migrations/", import.meta.url);
   for (const name of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
     const { rowCount } = await client.query("SELECT 1 FROM schema_migrations WHERE name = $1", [name]);
     if (rowCount) continue;

@@ -19,8 +19,9 @@ export function Hero() {
             <p>हमारा उद्देश्य समाज में धर्म, नैतिकता, राष्ट्रभक्ति एवं आध्यात्मिक चेतना का प्रसार करना है ताकि प्रत्येक व्यक्ति सुखी, समृद्ध एवं संस्कारवान जीवन जी सके।</p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg"><Link href="/#donate">सहयोग करें</Link></Button>
-            <Button asChild size="lg" variant="outlineLight"><Link href="/#about">हमारे बारे में जानें</Link></Button>
+            <Button asChild size="lg"><Link href="/about">हमारे बारे में जानें</Link></Button>
+            <Button asChild size="lg" variant="outlineLight"><Link href="/register">सदस्य बनें</Link></Button>
+            <Button asChild size="lg" variant="outlineLight"><Link href="/donate">सहयोग करें</Link></Button>
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-[29rem]">

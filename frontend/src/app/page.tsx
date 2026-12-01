@@ -1,10 +1,9 @@
 import { About } from "@/components/sections/about";
 import { Activities } from "@/components/sections/activities";
-import { Contact } from "@/components/sections/contact";
-import { Donate } from "@/components/sections/donate";
-import { Gallery } from "@/components/sections/gallery";
+import { ContactStrip } from "@/components/sections/contact-strip";
+import { GalleryPreview } from "@/components/sections/gallery-preview";
 import { Hero } from "@/components/sections/hero";
-import { Join } from "@/components/sections/join";
+import { MembershipSeva } from "@/components/sections/membership-seva";
 import { Objectives } from "@/components/sections/objectives";
 import { site } from "@/content/site";
 import { getGallery } from "@/lib/gallery";
@@ -32,10 +31,9 @@ export default function HomePage() {
       <Objectives />
       <About />
       <Activities />
-      <Gallery {...getGallery()} />
-      <Join />
-      <Donate />
-      <Contact />
+      <GalleryPreview photos={getGallery().photos.slice(0, 3)} />
+      <MembershipSeva />
+      <ContactStrip />
     </>
   );
 }

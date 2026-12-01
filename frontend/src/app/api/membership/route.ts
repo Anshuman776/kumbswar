@@ -14,9 +14,9 @@ export async function POST(req: Request) {
   try {
     await transaction(pool, async (c) => {
       const { rows } = await c.query<{ id: string }>(
-        `INSERT INTO membership_applications (name, mobile, email, address, seva_area, message)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-        [d.name, d.mobile, d.email, d.address, d.sevaArea, d.message],
+        `INSERT INTO membership_applications (name, mobile, email, address)
+         VALUES ($1, $2, $3, $4) RETURNING id`,
+        [d.name, d.mobile, d.email, d.address],
       );
       const data = { applicationId: rows[0]?.id, name: d.name };
       await queueEmail(c, "membership_received", d.email, data);

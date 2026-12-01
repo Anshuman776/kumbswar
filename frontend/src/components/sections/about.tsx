@@ -7,7 +7,7 @@ import { aboutParagraphs } from "@/content/site";
 
 export function About() {
   return (
-    <section id="about" className="bg-bhagwa-light py-18 sm:py-24">
+    <section id="about" className="bg-white py-18 sm:py-24">
       <div className="shell grid items-center gap-12 lg:grid-cols-2">
         <Reveal>
           <figure>

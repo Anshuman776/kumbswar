@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { activities, donationCategories } from "@/content/site";
+import { donationCategories } from "@/content/site";
 import { DONATION_MAX, DONATION_MIN } from "@/lib/donation";
 import { normaliseMobile } from "@/lib/phone";
 
@@ -21,8 +21,6 @@ export const membershipSchema = z.object({
   mobile,
   email,
   address: z.string("पता लिखें").trim().min(8, "कृपया पूरा पता लिखें").max(500, "पता बहुत लंबा है"),
-  sevaArea: z.enum(activities.map((a) => a.title), "कृपया सेवा क्षेत्र चुनें"),
-  message: optionalText,
 });
 
 export const contactSchema = z.object({
