@@ -20,11 +20,36 @@ export async function postJson<T extends object = object>(url: string, body: unk
   }
 }
 
+/** Multipart upload with progress; resolves only to an explicit server reply. */
+export function postForm<T extends object>(url: string, body: FormData, onProgress: (percent: number) => void): Promise<ApiReply & Partial<T>> {
+  return new Promise((resolve) => {
+    const failed = () => resolve({ ok: false, message: NETWORK_ERROR } as ApiReply & Partial<T>);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.timeout = 180_000;
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onerror = failed;
+    xhr.ontimeout = failed;
+    xhr.onabort = failed;
+    xhr.onload = () => {
+      try {
+        const data = JSON.parse(xhr.responseText) as ApiReply & Partial<T>;
+        resolve({ ...data, ok: xhr.status === 201 && data.ok === true, message: data.message ?? NETWORK_ERROR });
+      } catch {
+        failed();
+      }
+    };
+    xhr.send(body);
+  });
+}
+
 function validate(form: HTMLFormElement): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const el of Array.from(form.elements)) {
     if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) || !el.name) continue;
-    if (el.required && !el.value.trim()) errors[el.name] = el.tagName === "SELECT" ? "कृपया एक विकल्प चुनें" : "यह जानकारी आवश्यक है";
+    if (el instanceof HTMLInputElement && el.type === "checkbox") {
+      if (el.required && !el.checked) errors[el.name] = "आगे बढ़ने के लिए सहमति आवश्यक है";
+    } else if (el.required && !el.value.trim()) errors[el.name] = el.tagName === "SELECT" ? "कृपया एक विकल्प चुनें" : "यह जानकारी आवश्यक है";
     else if (el.validity.typeMismatch) errors[el.name] = "कृपया सही ईमेल पता लिखें";
     else if (el.name === "mobile" && el.value && !normaliseMobile(el.value)) errors[el.name] = "10 अंकों का सही मोबाइल नंबर लिखें";
   }
@@ -39,6 +64,12 @@ export function useForm() {
     setErrors(found);
     const first = Array.from(form.elements).find((el) => found[(el as HTMLInputElement).name]);
     (first as HTMLElement | undefined)?.focus();
+  }
+
+  /** Attach to the form's onChange so an error goes away once its field is edited. */
+  function clearError(e: FormEvent<HTMLFormElement>) {
+    const { name } = e.target as HTMLInputElement;
+    if (errors[name]) setErrors((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== name)));
   }
 
   /** Validates and returns the values, or null after showing what needs fixing. */
@@ -66,5 +97,5 @@ export function useForm() {
     else if (reply.fields) showErrors(ready.form, reply.fields);
   };
 
-  return { errors, state, setState, collect, showErrors, submitTo };
+  return { errors, state, setState, collect, showErrors, clearError, submitTo };
 }

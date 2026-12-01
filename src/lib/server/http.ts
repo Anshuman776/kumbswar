@@ -11,7 +11,9 @@ export const MESSAGES = {
 } as const;
 
 export function fail(status: number, message: string, fields?: Record<string, string>) {
-  return NextResponse.json({ ok: false, message, fields }, { status });
+  // A 413 leaves part of the body unread, so the connection must not be reused for another request.
+  const headers = status === 413 ? { Connection: "close" } : undefined;
+  return NextResponse.json({ ok: false, message, fields }, { status, headers });
 }
 
 const MAX_BODY = 16 * 1024;
@@ -31,9 +33,9 @@ function limited(key: string, limit: number): boolean {
 }
 
 /** Reads at most `max` bytes; returns null when the body is larger. */
-export async function readBody(req: Request, max: number): Promise<string | null> {
+export async function readBytes(req: Request, max: number): Promise<Buffer | null> {
   const reader = req.body?.getReader();
-  if (!reader) return "";
+  if (!reader) return Buffer.alloc(0);
   const chunks: Uint8Array[] = [];
   let size = 0;
   for (;;) {
@@ -46,7 +48,28 @@ export async function readBody(req: Request, max: number): Promise<string | null
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
+}
+
+export async function readBody(req: Request, max: number): Promise<string | null> {
+  return (await readBytes(req, max))?.toString("utf8") ?? null;
+}
+
+/** Same-origin and rate-limit check for public endpoints. */
+export function guard(req: Request, bucket: string): NextResponse | null {
+  const origin = req.headers.get("origin");
+  // Compare hosts with the request too, so www and preview addresses keep working.
+  const allowed = [new URL(siteUrl()).host, req.headers.get("host")];
+  if (!origin || !URL.canParse(origin) || !allowed.includes(new URL(origin).host)) return fail(403, MESSAGES.failed);
+  const ip = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "unknown";
+  // The proxy may put many visitors behind one address, hence the generous allowance.
+  return limited(`${bucket}:${ip}`, 20) ? fail(429, MESSAGES.tooMany) : null;
+}
+
+export function invalid(error: z.ZodError): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const issue of error.issues) fields[String(issue.path[0] ?? "form")] ??= issue.message;
+  return fields;
 }
 
 /** Shared guard for public form endpoints: origin, rate limit, size, honeypot, validation. */
@@ -55,15 +78,8 @@ export async function parseForm<S extends z.ZodType>(
   schema: S,
   bucket: string,
 ): Promise<{ data: z.output<S> } | { response: NextResponse }> {
-  const origin = req.headers.get("origin");
-  // Compare hosts with the request too, so www and preview addresses keep working.
-  const allowed = [new URL(siteUrl()).host, req.headers.get("host")];
-  if (!origin || !URL.canParse(origin) || !allowed.includes(new URL(origin).host)) {
-    return { response: fail(403, MESSAGES.failed) };
-  }
-  const ip = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "unknown";
-  // The proxy may put many visitors behind one address, hence the generous allowance.
-  if (limited(`${bucket}:${ip}`, 20)) return { response: fail(429, MESSAGES.tooMany) };
+  const refused = guard(req, bucket);
+  if (refused) return { response: refused };
 
   const raw = await readBody(req, MAX_BODY);
   if (raw === null) return { response: fail(413, MESSAGES.failed) };
@@ -78,9 +94,7 @@ export async function parseForm<S extends z.ZodType>(
 
   const result = schema.safeParse(body);
   if (!result.success) {
-    const fields: Record<string, string> = {};
-    for (const issue of result.error.issues) fields[String(issue.path[0] ?? "form")] ??= issue.message;
-    return { response: fail(422, MESSAGES.invalid, fields) };
+    return { response: fail(422, MESSAGES.invalid, invalid(result.error)) };
   }
   return { data: result.data };
 }

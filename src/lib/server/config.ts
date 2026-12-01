@@ -30,4 +30,10 @@ export function razorpayConfig() {
 export const databaseUrl = () => read("DATABASE_URL");
 export const databaseSsl = () => read("DATABASE_SSL") === "require";
 export const donationsEnabled = () => Boolean(razorpayConfig() && databaseUrl());
+/** 32 random bytes written as 64 hexadecimal characters. */
+export function documentKey(): Buffer | null {
+  const hex = read("DOCUMENT_ENCRYPTION_KEY");
+  return hex && /^[0-9a-f]{64}$/i.test(hex) ? Buffer.from(hex, "hex") : null;
+}
+export const registrationEnabled = () => Boolean(databaseUrl() && documentKey());
 export const adminEmail = () => read("ADMIN_NOTIFICATION_EMAIL");

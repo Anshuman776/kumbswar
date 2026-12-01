@@ -23,7 +23,8 @@ Every key has a named, empty slot in `.env.example`. Locally put values in `.env
 | Feature | Needs |
 |---|---|
 | Forms | `DATABASE_URL` (migrated) |
-| Donations | database and all three `RAZORPAY_*` values |
+| Registration | `DATABASE_URL` and `DOCUMENT_ENCRYPTION_KEY` |
+| Donations and membership fee | database and all three `RAZORPAY_*` values |
 | Phone, email, map | `CONTACT_*`, `GOOGLE_MAPS_EMBED_URL` |
 | Reserved for later modules | `SMTP_*`, `S3_*`, `BACKEND_*`, `AUTH_JWT_SECRET` |
 
@@ -48,6 +49,19 @@ Hostinger shared hosting does not run PostgreSQL or FastAPI: use a hosted Postgr
 ## Gallery
 Add photos to `public/images/gallery` and entries to `src/content/gallery.json` (with pixel width and height; optional `eventDate` as YYYY-MM-DD; `representative: false` for the Dham's own photos). Use a **new filename** when replacing a photo, because optimised images are cached. Current photos are openly licensed; keep `/credits` while they are used.
 
+## Membership desk
+Until the admin portal exists, use a trusted computer with the production `.env.local`:
+```
+npm run members -- fee 1100
+npm run members -- list
+npm run members -- view ID ./review
+npm run members -- approve ID
+npm run members -- reject ID
+npm run members -- purge
+```
+Approval needs a webhook-verified payment. A decision deletes the Aadhaar document. Run `purge` at least weekly; expired documents are also deleted whenever the registration page is opened. Database backups can still hold deleted documents until the backup expires.
+
 ## Before launch
+- Get legal advice on collecting Aadhaar (see `docs/PLATFORM_PLAN.md` section 3).
 - Set the real phone number (`CONTACT_PHONE`).
 - Have the three policy pages reviewed by the trust or its adviser.

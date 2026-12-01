@@ -5,17 +5,17 @@ interface OrderRequest {
   keyId: string;
   keySecret: string;
   amountPaise: number;
-  donationId: string;
+  reference: string;
 }
 
-export async function createOrder({ keyId, keySecret, amountPaise, donationId }: OrderRequest): Promise<string> {
+export async function createOrder({ keyId, keySecret, amountPaise, reference }: OrderRequest): Promise<string> {
   const res = await fetch("https://api.razorpay.com/v1/orders", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`,
     },
-    body: JSON.stringify({ amount: amountPaise, currency: "INR", receipt: donationId, notes: { donation_id: donationId } }),
+    body: JSON.stringify({ amount: amountPaise, currency: "INR", receipt: reference, notes: { reference } }),
     signal: AbortSignal.timeout(15_000),
     cache: "no-store",
   });

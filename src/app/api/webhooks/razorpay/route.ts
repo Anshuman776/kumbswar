@@ -35,12 +35,57 @@ interface DonationRow {
   razorpay_payment_id: string | null;
 }
 
+type Payment = NonNullable<Event["payload"]["payment"]>["entity"] & { order_id: string };
+
+async function applyMembership(c: PoolClient, event: string, payment: Payment): Promise<string> {
+  // Application first, then payment: the same lock order as order creation, so the two cannot deadlock.
+  await c.query("SELECT a.id FROM membership_applications a WHERE a.id = (SELECT application_id FROM membership_payments WHERE razorpay_order_id = $1) FOR UPDATE", [payment.order_id]);
+  const { rows } = await c.query<{ id: string; application_id: string; amount_paise: number; currency: string; status: string; razorpay_payment_id: string | null; name: string; email: string }>(
+    `SELECT p.*, a.name, a.email FROM membership_payments p JOIN membership_applications a ON a.id = p.application_id
+     WHERE p.razorpay_order_id = $1 FOR UPDATE OF p`,
+    [payment.order_id],
+  );
+  const row = rows[0];
+  if (!row) return "ignored: unknown order";
+  if (event === "payment.failed") {
+    await c.query("UPDATE membership_payments SET status = 'failed' WHERE id = $1 AND status = 'pending'", [row.id]);
+    return "failure noted";
+  }
+  if (event !== "payment.captured" && event !== "order.paid" && event !== "refund.processed") return "ignored: event type";
+  if (payment.amount !== row.amount_paise || payment.currency !== row.currency) {
+    console.error("[webhook] amount mismatch for membership payment", row.id);
+    return "rejected: amount mismatch";
+  }
+  const settled = row.status === "successful" || row.status === "refunded";
+  if (settled && row.razorpay_payment_id !== payment.id) {
+    console.error("[webhook] second payment for membership", row.id, payment.id);
+    return "needs review: second payment on order";
+  }
+  const fullyRefunded = (payment.amount_refunded ?? 0) >= payment.amount;
+  if (!settled) {
+    if (payment.status !== "captured" && !fullyRefunded) return "ignored: not captured";
+    await c.query("UPDATE membership_payments SET status = 'successful', razorpay_payment_id = $1, paid_at = now() WHERE id = $2", [payment.id, row.id]);
+    if (!fullyRefunded) {
+      // Payment only moves the application to review; approval stays a human decision.
+      await c.query("UPDATE membership_applications SET status = 'under_review' WHERE id = $1 AND status = 'payment_pending'", [row.application_id]);
+      const data = { applicationId: row.application_id, name: row.name, amountPaise: row.amount_paise };
+      await queueEmail(c, "membership_payment", row.email, data);
+      await queueEmail(c, "admin_membership_payment", adminEmail(), data);
+    }
+  }
+  if (event === "refund.processed" && fullyRefunded) {
+    await c.query("UPDATE membership_payments SET status = 'refunded' WHERE id = $1", [row.id]);
+    return "refunded";
+  }
+  return settled ? "already settled" : "paid";
+}
+
 async function apply(c: PoolClient, { event, payload }: Event): Promise<string> {
   const payment = payload.payment?.entity;
   if (!payment?.order_id) return "ignored: no order";
   const { rows } = await c.query<DonationRow>("SELECT * FROM donations WHERE razorpay_order_id = $1 FOR UPDATE", [payment.order_id]);
   const donation = rows[0];
-  if (!donation) return "ignored: unknown order";
+  if (!donation) return applyMembership(c, event, { ...payment, order_id: payment.order_id });
 
   const fullyRefunded = (payment.amount_refunded ?? 0) >= payment.amount;
 
@@ -79,14 +124,14 @@ async function apply(c: PoolClient, { event, payload }: Event): Promise<string> 
   return "ignored: event type";
 }
 
-/** The only place where a donation can become paid. */
+/** The only place where a donation or membership fee can become paid. */
 export async function POST(req: Request) {
   const config = razorpayConfig();
   const pool = getPool();
   if (!config || !pool) return NextResponse.json({ error: "not configured" }, { status: 503 });
 
   const raw = await readBody(req, 256 * 1024);
-  if (raw === null) return NextResponse.json({ error: "too large" }, { status: 413 });
+  if (raw === null) return NextResponse.json({ error: "too large" }, { status: 413, headers: { Connection: "close" } });
   if (!verifyWebhookSignature(raw, req.headers.get("x-razorpay-signature") ?? "", config.webhookSecret)) {
     return NextResponse.json({ error: "invalid signature" }, { status: 401 });
   }

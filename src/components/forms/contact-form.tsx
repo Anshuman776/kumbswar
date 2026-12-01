@@ -5,10 +5,10 @@ import { FormStatus, Honeypot, PrivacyNote, SubmitButton } from "./form-parts";
 import { useForm } from "./use-form";
 
 export function ContactForm() {
-  const { errors, state, submitTo } = useForm();
+  const { errors, state, clearError, submitTo } = useForm();
   const f = (name: string) => ({ form: "contact", name, error: errors[name] });
   return (
-    <form noValidate onSubmit={submitTo("/api/contact")} className="grid gap-5 sm:grid-cols-2">
+    <form noValidate onSubmit={submitTo("/api/contact")} onChange={clearError} className="grid gap-5 sm:grid-cols-2">
       <Honeypot />
       <Input {...f("name")} label="नाम" required autoComplete="name" maxLength={100} wrapClassName="sm:col-span-2" />
       <Input {...f("mobile")} label="मोबाइल नंबर" required type="tel" inputMode="tel" autoComplete="tel" />

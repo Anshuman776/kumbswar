@@ -29,7 +29,7 @@ export function FormStatus({ state }: { state: FormState }) {
 export function SubmitButton({ state, disabled, children }: { state: FormState; disabled?: boolean; children: ReactNode }) {
   const sending = state.kind === "sending";
   return (
-    <Button type="submit" size="lg" disabled={disabled || sending} className="w-full sm:w-auto">
+    <Button type="submit" size="lg" disabled={disabled || sending} className="w-full whitespace-normal sm:w-auto">
       {sending ? <><LoaderCircle aria-hidden className="animate-spin" /> कृपया प्रतीक्षा करें</> : children}
     </Button>
   );

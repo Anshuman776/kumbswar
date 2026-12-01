@@ -31,7 +31,7 @@ Status: Milestone 1 implemented. Everything below marked M2 to M6 is design, not
 
 The brief asks for a stored Aadhaar photo or PDF. UIDAI is reported (Daily Pioneer, 5 November 2026) as saying that keeping an Aadhaar photocopy as proof of verification is **not permitted under the Aadhaar Act**. UIDAI offers registration as an Offline Verification Seeking Entity (OVSE). We have not read the notified regulation itself; the trust should get legal advice.
 
-Recommended: verify once through UIDAI offline verification (after OVSE registration if required), or accept another ID, and store only the result, method, verifier and time. Upload code for Aadhaar will not be enabled until the trust confirms its position in writing.
+Recommended: verify once through UIDAI offline verification (after OVSE registration if required), or accept another ID, and store only the result, method, verifier and time. On 1 December 2026 the owner asked for Aadhaar upload to be built. It is implemented with AES-256-GCM encryption in PostgreSQL, consent, and deletion on decision or after 90 days, and stays off until `DOCUMENT_ENCRYPTION_KEY` is set. Legal advice is still recommended before launch.
 
 Whatever is chosen: private bucket, random object keys, no public URLs, streaming through an authorized endpoint, `documents.verify` permission only, explicit versioned consent, every view written to `audit_logs`, automatic deletion after verification. Super Admin does not get document access implicitly.
 

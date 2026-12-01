@@ -31,7 +31,7 @@ const pill =
   "flex min-h-12 cursor-pointer items-center justify-center rounded-md border border-[#a3405a] bg-white px-3 text-center font-medium transition-colors peer-checked:border-maroon-800 peer-checked:bg-maroon-800 peer-checked:text-ivory peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-saffron";
 
 export function DonationForm({ enabled }: { enabled: boolean }) {
-  const { errors, state, setState, collect, showErrors } = useForm();
+  const { errors, state, setState, collect, showErrors, clearError } = useForm();
   const [amount, setAmount] = useState("501");
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -87,7 +87,7 @@ export function DonationForm({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={onSubmit} className="space-y-6">
+    <form ref={formRef} noValidate onSubmit={onSubmit} onChange={clearError} className="space-y-6">
       <Honeypot />
       {!enabled && (
         <p className="flex gap-3 rounded-md border border-maroon-800 bg-cream px-4 py-3">

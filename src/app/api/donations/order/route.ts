@@ -22,7 +22,7 @@ export async function POST(req: Request) {
       [d.category, amountPaise, d.name, d.mobile, d.email, d.message],
     );
     const donationId = rows[0]!.id;
-    const orderId = await createOrder({ ...razorpay, amountPaise, donationId });
+    const orderId = await createOrder({ ...razorpay, amountPaise, reference: donationId });
     await pool.query("UPDATE donations SET razorpay_order_id = $1 WHERE id = $2", [orderId, donationId]);
     return NextResponse.json({ ok: true, donationId, orderId, keyId: razorpay.keyId, amountPaise }, { status: 201 });
   } catch (e) {
