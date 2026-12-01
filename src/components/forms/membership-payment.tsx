@@ -11,11 +11,11 @@ import { postJson, type FormState } from "./use-form";
 
 interface Order { orderId: string; keyId: string; amountPaise: number; name: string; email: string; mobile: string }
 
-async function confirmed(): Promise<boolean> {
+async function confirmed(url: string): Promise<boolean> {
   for (let i = 0; i < 15; i++) {
     await new Promise((r) => setTimeout(r, 2000));
     try {
-      const res = await fetch("/api/membership/status", { cache: "no-store" });
+      const res = await fetch(url, { cache: "no-store" });
       if (res.ok && ((await res.json()) as { status: string }).status === "successful") return true;
     } catch {
       // Transient network failure: keep polling.
@@ -24,7 +24,7 @@ async function confirmed(): Promise<boolean> {
   return false;
 }
 
-export function MembershipPayment({ amountPaise, enabled }: { amountPaise: number; enabled: boolean }) {
+export function MembershipPayment({ amountPaise, enabled, renewal }: { amountPaise: number; enabled: boolean; renewal?: boolean }) {
   const [state, setState] = useState<FormState>({ kind: "idle" });
   const [checking, setChecking] = useState(false);
   const router = useRouter();
@@ -32,7 +32,7 @@ export function MembershipPayment({ amountPaise, enabled }: { amountPaise: numbe
 
   async function pay() {
     setState({ kind: "sending" });
-    const order = await postJson<Order>("/api/membership/order", {});
+    const order = await postJson<Order>(renewal ? "/api/member/renew" : "/api/membership/order", {});
     if (!order.ok || !order.orderId || !order.keyId || !order.amountPaise) {
       setState({ kind: "error", message: order.message ?? "भुगतान प्रारंभ नहीं हो सका।" });
       return;
@@ -43,7 +43,7 @@ export function MembershipPayment({ amountPaise, enabled }: { amountPaise: numbe
         order_id: order.orderId,
         amount: order.amountPaise,
         name: site.nameEn,
-        description: "सदस्यता शुल्क",
+        description: renewal ? "सदस्यता नवीनीकरण" : "सदस्यता शुल्क",
         prefill: { name: order.name ?? "", email: order.email ?? "", contact: order.mobile ?? "" },
       });
       if (outcome === "dismissed") {
@@ -55,9 +55,12 @@ export function MembershipPayment({ amountPaise, enabled }: { amountPaise: numbe
       return;
     }
     setChecking(true);
-    const done = await confirmed();
+    const done = await confirmed(renewal ? `/api/member/renew?order=${order.orderId}` : "/api/membership/status");
     setChecking(false);
-    if (done) router.refresh();
+    if (done) {
+      setState(renewal ? { kind: "success", message: "भुगतान सत्यापित हो गया है। आपकी सदस्यता की अवधि बढ़ा दी गई है।" } : { kind: "idle" });
+      router.refresh();
+    }
     else setState({ kind: "error", message: `भुगतान की पुष्टि अभी प्राप्त नहीं हुई है। कृपया दोबारा भुगतान न करें। संदर्भ संख्या ${order.orderId} के साथ हमसे संपर्क करें।` });
   }
 

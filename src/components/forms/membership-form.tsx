@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Input, Textarea } from "@/components/ui/field";
+import { formatPeriod } from "@/lib/dates";
 import { formatInr } from "@/lib/donation";
 import { FileField } from "./file-field";
 import { FormStatus, Honeypot, SubmitButton } from "./form-parts";
 import { postForm, useForm } from "./use-form";
 
-export function MembershipForm({ feePaise, enabled }: { feePaise: number | null; enabled: boolean }) {
+export interface JoinFee { amount_paise: number; period_months: number | null }
+
+export function MembershipForm({ fee, enabled }: { fee: JoinFee | null; enabled: boolean }) {
   const { errors, state, setState, collect, showErrors, clearError } = useForm();
   const [progress, setProgress] = useState<number | null>(null);
   const router = useRouter();
@@ -47,7 +50,7 @@ export function MembershipForm({ feePaise, enabled }: { feePaise: number | null;
       <FileField kind="identity" label="आधार कार्ड की फोटो / दस्तावेज़" hint="PDF, JPG या JPEG, अधिकतम 3 MB। कृपया Masked Aadhaar दें, जिसमें पहले 8 अंक छिपे हों।" error={errors.identity} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-y-2 border-maroon-800 py-4">
         <span className="font-medium">सदस्यता शुल्क</span>
-        <strong className="font-display text-3xl font-normal text-maroon-800">{feePaise === null ? "अभी निर्धारित नहीं" : formatInr(feePaise / 100)}</strong>
+        <strong className="font-display text-3xl font-normal text-maroon-800">{fee ? <>{formatInr(fee.amount_paise / 100)} <span className="font-sans text-base text-ink">({formatPeriod(fee.period_months)})</span></> : "अभी निर्धारित नहीं"}</strong>
       </div>
       <div>
         <label className="flex cursor-pointer gap-3">

@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     if (!own) return fail(401, "आपका आवेदन नहीं मिला। कृपया हमसे संपर्क करें।");
     return await transaction(pool, async (c) => {
       const app = await c.query<{ status: string }>("SELECT status FROM membership_applications WHERE id = $1 FOR UPDATE", [own.id]);
-      const existing = (await c.query<{ id: string; amount_paise: number; status: string; razorpay_order_id: string | null }>("SELECT * FROM membership_payments WHERE application_id = $1", [own.id])).rows[0];
+      const existing = (await c.query<{ id: string; amount_paise: number; status: string; razorpay_order_id: string | null }>("SELECT * FROM membership_payments WHERE application_id = $1 AND kind = 'joining'", [own.id])).rows[0];
       if (app.rows[0]?.status !== "payment_pending" || (existing && !["not_started", "pending", "failed"].includes(existing.status))) {
         return fail(409, "इस आवेदन के लिए भुगतान की आवश्यकता नहीं है।");
       }
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       if (!payment) {
         const fee = await currentFee(c);
         if (fee === null) return fail(503, "सदस्यता शुल्क अभी निर्धारित नहीं है। कोई राशि नहीं ली गई है।");
-        payment = (await c.query("INSERT INTO membership_payments (application_id, amount_paise) VALUES ($1, $2) RETURNING *", [own.id, fee])).rows[0]!;
+        payment = (await c.query("INSERT INTO membership_payments (application_id, amount_paise, period_months) VALUES ($1, $2, $3) RETURNING *", [own.id, fee.amount_paise, fee.period_months])).rows[0]!;
       }
       const orderId = payment!.razorpay_order_id ?? (await createOrder({ ...razorpay, amountPaise: payment!.amount_paise, reference: payment!.id }));
       await c.query("UPDATE membership_payments SET razorpay_order_id = $1, status = 'pending' WHERE id = $2", [orderId, payment!.id]);

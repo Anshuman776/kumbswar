@@ -40,7 +40,7 @@ type Payment = NonNullable<Event["payload"]["payment"]>["entity"] & { order_id: 
 async function applyMembership(c: PoolClient, event: string, payment: Payment): Promise<string> {
   // Application first, then payment: the same lock order as order creation, so the two cannot deadlock.
   await c.query("SELECT a.id FROM membership_applications a WHERE a.id = (SELECT application_id FROM membership_payments WHERE razorpay_order_id = $1) FOR UPDATE", [payment.order_id]);
-  const { rows } = await c.query<{ id: string; application_id: string; amount_paise: number; currency: string; status: string; razorpay_payment_id: string | null; name: string; email: string }>(
+  const { rows } = await c.query<{ id: string; application_id: string; amount_paise: number; currency: string; status: string; razorpay_payment_id: string | null; kind: string; period_months: number | null; name: string; email: string }>(
     `SELECT p.*, a.name, a.email FROM membership_payments p JOIN membership_applications a ON a.id = p.application_id
      WHERE p.razorpay_order_id = $1 FOR UPDATE OF p`,
     [payment.order_id],
@@ -65,8 +65,12 @@ async function applyMembership(c: PoolClient, event: string, payment: Payment): 
   if (!settled) {
     if (payment.status !== "captured" && !fullyRefunded) return "ignored: not captured";
     await c.query("UPDATE membership_payments SET status = 'successful', razorpay_payment_id = $1, paid_at = now() WHERE id = $2", [payment.id, row.id]);
+    if (row.kind === "renewal") {
+      // Added to the end of the current period, or from now if it already ended.
+      await c.query("UPDATE members SET expires_at = greatest(expires_at, now()) + make_interval(months => $1) WHERE application_id = $2 AND expires_at IS NOT NULL", [row.period_months, row.application_id]);
+    }
     if (!fullyRefunded) {
-      // Payment only moves the application to review; approval stays a human decision.
+      // A joining payment only moves the application to review; approval stays a human decision.
       await c.query("UPDATE membership_applications SET status = 'under_review' WHERE id = $1 AND status = 'payment_pending'", [row.application_id]);
       const data = { applicationId: row.application_id, name: row.name, amountPaise: row.amount_paise };
       await queueEmail(c, "membership_payment", row.email, data);
@@ -74,7 +78,12 @@ async function applyMembership(c: PoolClient, event: string, payment: Payment): 
     }
   }
   if (event === "refund.processed" && fullyRefunded) {
-    await c.query("UPDATE membership_payments SET status = 'refunded' WHERE id = $1", [row.id]);
+    const changed = await c.query("UPDATE membership_payments SET status = 'refunded' WHERE id = $1 AND status = 'successful'", [row.id]);
+    if (changed.rowCount && row.kind === "renewal") {
+      await c.query("UPDATE members SET expires_at = expires_at - make_interval(months => $1) WHERE application_id = $2", [row.period_months, row.application_id]);
+    } else if (changed.rowCount) {
+      await c.query("UPDATE membership_applications SET status = 'suspended' WHERE id = $1 AND status = 'approved'", [row.application_id]);
+    }
     return "refunded";
   }
   return settled ? "already settled" : "paid";

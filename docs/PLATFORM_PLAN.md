@@ -16,6 +16,9 @@ Status: Milestone 1 implemented. Everything below marked M2 to M6 is design, not
 | GitHub | No remote configured; nothing pushed. |
 | Hosting | Nothing deployed. The domain serves a WordPress site. |
 
+### Update, 1 December 2026
+Registration, subscription payment, member login and a basic dashboard are implemented inside the Next.js app (migrations 003 and 004), because no VPS for FastAPI exists yet. Two rules differ from the original brief at the owner's request: only approved members can log in (applicants follow their status on `/register/payment`), and passwords use bcrypt over a SHA-256 digest. Email verification, emailed password reset, booking and the admin portal are still to be built.
+
 ## 2. Decisions
 
 1. **FastAPI owns members, payments, bookings and admin.** Next.js renders pages and proxies `/api/v1/*` to it, so session cookies stay first-party. Authorization is enforced only in FastAPI, never by hiding UI.

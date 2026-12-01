@@ -1,5 +1,5 @@
 import "server-only";
-import { createCipheriv, hkdfSync, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { documentKey } from "./config";
 
@@ -15,6 +15,14 @@ export function encrypt(data: Buffer, kind: FileKind, applicationId: string): Bu
   const cipher = createCipheriv("aes-256-gcm", key, iv).setAAD(Buffer.from(applicationId));
   const body = Buffer.concat([cipher.update(data), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), body]);
+}
+
+export function decrypt(blob: Buffer, kind: FileKind, applicationId: string): Buffer {
+  const master = documentKey();
+  if (!master) throw new Error("DOCUMENT_ENCRYPTION_KEY is not configured");
+  const key = Buffer.from(hkdfSync("sha256", master, "", kind, 32));
+  const d = createDecipheriv("aes-256-gcm", key, blob.subarray(0, 12)).setAAD(Buffer.from(applicationId)).setAuthTag(blob.subarray(12, 28));
+  return Buffer.concat([d.update(blob.subarray(28)), d.final()]);
 }
 
 /** Checks real content, not the filename. Images are re-encoded, which strips GPS and other metadata. */

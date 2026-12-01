@@ -2,12 +2,12 @@ import { PageHead } from "@/components/layout/page-shell";
 import { Join } from "@/components/sections/join";
 import { registrationEnabled } from "@/lib/server/config";
 import { getPool } from "@/lib/server/db";
-import { currentFee } from "@/lib/server/membership";
+import { currentFee, type Fee } from "@/lib/server/membership";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "सदस्य बनें", alternates: { canonical: "/register" } };
 
-async function loadFee(): Promise<number | null | undefined> {
+async function loadFee(): Promise<Fee | null | undefined> {
   const pool = getPool();
   if (!pool) return null;
   try {
@@ -25,7 +25,7 @@ export default async function RegisterPage() {
   return (
     <>
       <PageHead title="सदस्य बनें" lead="यदि आप धर्म, सेवा एवं संस्कार के इस पावन अभियान में सहभागी बनना चाहते हैं तो सदस्य बनें।" />
-      <Join feePaise={fee ?? null} enabled={registrationEnabled() && fee !== undefined} />
+      <Join fee={fee ?? null} enabled={registrationEnabled() && fee !== undefined} />
     </>
   );
 }

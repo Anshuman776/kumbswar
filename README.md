@@ -52,13 +52,17 @@ Add photos to `public/images/gallery` and entries to `src/content/gallery.json` 
 ## Membership desk
 Until the admin portal exists, use a trusted computer with the production `.env.local`:
 ```
-npm run members -- fee 1100
+npm run members -- fee 1100 12         # rupees, months (or: fee 5100 lifetime)
 npm run members -- list
 npm run members -- view ID ./review
 npm run members -- approve ID
 npm run members -- reject ID
+npm run members -- link ID             # one-time password link
+npm run members -- suspend ID          # or: restore ID
 npm run members -- purge
 ```
+Only approved members can log in. When a subscription ends, login reaches only the renewal page until a webhook-verified renewal. Set `SITE_URL` in `.env.local` so links point to the right site.
+
 Approval needs a webhook-verified payment. A decision deletes the Aadhaar document. Run `purge` at least weekly; expired documents are also deleted whenever the registration page is opened. Database backups can still hold deleted documents until the backup expires.
 
 ## Before launch

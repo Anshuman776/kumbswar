@@ -51,6 +51,7 @@ function validate(form: HTMLFormElement): Record<string, string> {
       if (el.required && !el.checked) errors[el.name] = "आगे बढ़ने के लिए सहमति आवश्यक है";
     } else if (el.required && !el.value.trim()) errors[el.name] = el.tagName === "SELECT" ? "कृपया एक विकल्प चुनें" : "यह जानकारी आवश्यक है";
     else if (el.validity.typeMismatch) errors[el.name] = "कृपया सही ईमेल पता लिखें";
+    else if (el instanceof HTMLInputElement && el.name === "password" && el.minLength > 0 && el.value.length < el.minLength) errors[el.name] = `पासवर्ड कम से कम ${el.minLength} अक्षरों का रखें`;
     else if (el.name === "mobile" && el.value && !normaliseMobile(el.value)) errors[el.name] = "10 अंकों का सही मोबाइल नंबर लिखें";
   }
   return errors;

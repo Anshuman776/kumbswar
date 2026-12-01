@@ -1,23 +1,25 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
+import { PasswordForm } from "@/components/forms/member-forms";
 import { MembershipPayment } from "@/components/forms/membership-payment";
 import { PageHead } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
+import { formatPeriod } from "@/lib/dates";
 import { formatInr } from "@/lib/donation";
 import { donationsEnabled } from "@/lib/server/config";
 import { getPool } from "@/lib/server/db";
-import { currentFee, ownApplication, type Application } from "@/lib/server/membership";
+import { currentFee, ownApplication, type Application, type Fee } from "@/lib/server/membership";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "सदस्यता शुल्क", robots: { index: false } };
 
-async function load(): Promise<{ app: Application | null; fee: number | null; failed: boolean }> {
+async function load(): Promise<{ app: Application | null; fee: Fee | null; failed: boolean }> {
   const pool = getPool();
   if (!pool) return { app: null, fee: null, failed: false };
   try {
     const app = await ownApplication(pool);
-    return { app, fee: app?.amount_paise ?? (app ? await currentFee(pool) : null), failed: false };
+    return { app, fee: app?.amount_paise ? { amount_paise: app.amount_paise, period_months: app.period_months } : app ? await currentFee(pool) : null, failed: false };
   } catch (e) {
     console.error("[membership] payment page failed", e instanceof Error ? e.message : e);
     return { app: null, fee: null, failed: true };
@@ -60,16 +62,21 @@ export default async function PaymentPage() {
                 <dl className="space-y-2">
                   <div className="flex flex-wrap justify-between gap-x-6"><dt>आवेदक</dt><dd className="font-semibold [overflow-wrap:anywhere]">{app.name}</dd></div>
                   <div className="flex flex-wrap justify-between gap-x-6"><dt>आवेदन संख्या</dt><dd className="font-semibold">{app.id.slice(0, 8).toUpperCase()}</dd></div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-6"><dt>सदस्यता शुल्क</dt><dd className="font-display text-3xl text-maroon-800">{fee === null ? "अभी निर्धारित नहीं" : formatInr(fee / 100)}</dd></div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6"><dt>सदस्यता शुल्क</dt><dd className="font-display text-3xl text-maroon-800">{fee ? <>{formatInr(fee.amount_paise / 100)} <span className="font-sans text-base text-ink">({formatPeriod(fee.period_months)})</span></> : "अभी निर्धारित नहीं"}</dd></div>
                 </dl>
                 <div className="mt-7 border-t-2 border-maroon-800 pt-6">
-                  {refunded ? <p>आपकी राशि वापस कर दी गई है।</p>
+                  {app.status === "approved" ? (
+                    <>
+                      <p className="mb-5">{resultText.approved} {app.can_set_password ? "लॉगिन के लिए अपना पासवर्ड बनाएँ।" : ""}</p>
+                      {app.can_set_password ? <PasswordForm mode="first" /> : <Button asChild size="lg"><Link href="/login">Member Login</Link></Button>}
+                    </>
+                  ) : refunded ? <p>आपकी राशि वापस कर दी गई है।</p>
                     : app.status !== "payment_pending" ? <p>{resultText[app.status] ?? "आपका आवेदन प्राप्त हो गया है।"}</p>
-                    : fee === null ? <p>आपका आवेदन सुरक्षित है। शुल्क निर्धारित होने के बाद इसी पृष्ठ से भुगतान कर सकेंगे।</p>
+                    : !fee ? <p>आपका आवेदन सुरक्षित है। शुल्क निर्धारित होने के बाद इसी पृष्ठ से भुगतान कर सकेंगे।</p>
                     : (
                       <>
                         {!donationsEnabled() && <p className="mb-4">आपका आवेदन सुरक्षित है। ऑनलाइन भुगतान शीघ्र प्रारंभ होगा।</p>}
-                        <MembershipPayment amountPaise={fee} enabled={donationsEnabled()} />
+                        <MembershipPayment amountPaise={fee.amount_paise} enabled={donationsEnabled()} />
                         <p className="mt-4 text-base text-ink-soft">भुगतान की पुष्टि होने के बाद ही आवेदन समीक्षा में जाएगा।</p>
                       </>
                     )}
