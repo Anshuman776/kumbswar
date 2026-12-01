@@ -2,16 +2,15 @@
 
 Next.js website with membership, contact and Razorpay donations. See `docs/ARCHITECTURE.md` for what exists and `docs/PLATFORM_PLAN.md` for the full platform.
 
-`frontend/` Next.js site | `backend/` FastAPI | `database/` SQL migrations | `docs/`
+`src/` Next.js site | `backend/` FastAPI | `database/` SQL migrations | `docs/`
 
 ## Run locally
 Needs Node 20.9+ and Docker (or any PostgreSQL).
 
 ```
-cd frontend
 npm install
 cp .env.example .env.local
-docker compose -f ../docker-compose.yml up -d
+docker compose up -d
 npm run db:migrate
 npm run dev
 ```
@@ -19,7 +18,7 @@ For the Docker database set `DATABASE_URL=postgres://postgres:local_dev_only@loc
 Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Where the keys go
-Every key has a named, empty slot in `frontend/.env.example`. Locally put values in `frontend/.env.local`; in production use Hostinger's environment variables. Never commit real keys.
+Every key has a named, empty slot in `.env.example`. Locally put values in `.env.local`; in production use Hostinger's environment variables. Never commit real keys.
 
 | Feature | Needs |
 |---|---|
@@ -41,13 +40,13 @@ Hostinger shared hosting does not run PostgreSQL or FastAPI: use a hosted Postgr
 
 1. **Back up the current WordPress site.** Deploying on the same domain replaces it. Try a subdomain first.
 2. Push this repository to GitHub.
-3. hPanel > Websites > Add website > Node.js app > import the repository and set **Root directory** to `frontend`.
+3. hPanel > Websites > Add website > Node.js app > import the repository and leave **Root directory** as `./`.
 4. Node 22, build `npm run build`, start `npm start`.
 5. Set the environment variables, including `SITE_URL`, before building.
-6. Run `npm run db:migrate` in `frontend/` once from your computer with the production `DATABASE_URL`.
+6. Run `npm run db:migrate` once from your computer with the production `DATABASE_URL`.
 
 ## Gallery
-Add photos to `frontend/public/images/gallery` and entries to `frontend/src/content/gallery.json` (with pixel width and height; optional `eventDate` as YYYY-MM-DD; `representative: false` for the Dham's own photos). Use a **new filename** when replacing a photo, because optimised images are cached. Current photos are openly licensed; keep `/credits` while they are used.
+Add photos to `public/images/gallery` and entries to `src/content/gallery.json` (with pixel width and height; optional `eventDate` as YYYY-MM-DD; `representative: false` for the Dham's own photos). Use a **new filename** when replacing a photo, because optimised images are cached. Current photos are openly licensed; keep `/credits` while they are used.
 
 ## Before launch
 - Set the real phone number (`CONTACT_PHONE`).

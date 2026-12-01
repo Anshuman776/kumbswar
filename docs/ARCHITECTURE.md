@@ -1,6 +1,6 @@
 # Architecture
 
-- **Website (`frontend/`):** Next.js. Pages, public forms, Razorpay order creation and webhook.
+- **Website (repository root):** Next.js. Pages, public forms, Razorpay order creation and webhook.
 - **PostgreSQL:** schema in `database/migrations`, shared by both services. Add numbered files; never edit an applied one.
 - **`backend/`:** FastAPI, hosted separately (VPS or container host). Future portal, admin and email worker. All `/v1` routes need a service token.
 
@@ -19,4 +19,4 @@ Emails are queued in `email_outbox` in the same transaction as the record. A wor
 | Membership approval | `membership_applications.status` |
 | Donation history, receipts | `donations.receipt_no` |
 | Admin, roles, audit log | new `roles`, `audit_logs` tables; separate admin origin |
-| Gallery manager | replace `frontend/src/lib/gallery.ts` with a query; S3 uploads |
+| Gallery manager | replace `src/lib/gallery.ts` with a query; S3 uploads |

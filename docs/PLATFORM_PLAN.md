@@ -6,7 +6,7 @@ Status: Milestone 1 implemented. Everything below marked M2 to M6 is design, not
 
 | Area | State |
 |---|---|
-| Next.js site | Working public pages, Hindi content, design system, SEO. Kept and moved to `frontend/`. |
+| Next.js site | Working public pages, Hindi content, design system, SEO. Kept at the repository root. |
 | Contact and membership forms | Validated, saved to PostgreSQL, rate limited. Membership form is an interim application without login. |
 | Donations | Razorpay order plus signature-verified webhook. Tested against a stub, never against real Razorpay. Its webhook rules are reused for membership fees. |
 | `backend/` | Health and readiness endpoints only. Rebuilt in M2 with SQLAlchemy and Alembic. |
@@ -97,13 +97,13 @@ The schedule generator inserts with `ON CONFLICT (schedule_id, slot_date) DO NOT
 
 | Part | Where |
 |---|---|
-| `frontend/` | Hostinger Business Node.js app from GitHub, Root directory `frontend` |
+| Next.js (repository root) | Hostinger Business Node.js app from GitHub, Root directory `./` |
 | `backend/` and worker | Hostinger VPS (Docker) at `api.kumbhswar365birth.com`, behind Caddy or Nginx with HTTPS |
 | PostgreSQL | Managed provider in an Indian region; or the same VPS with off-site backups |
 | Files | Two private S3-compatible buckets and one public gallery bucket |
 | Email | Hostinger SMTP for donations@kumbhswar365birth.com, with SPF, DKIM and DMARC |
 
-Hostinger documents Python as VPS-only. PostgreSQL does not appear in its shared plan limits. Its monorepo guide gives `apps/web` as a Root directory example; a subfolder with its own lock file should work but is untested here. Deploying on the live domain replaces WordPress, so use a subdomain first and back up.
+Hostinger documents Python as VPS-only. PostgreSQL does not appear in its shared plan limits. Deploying on the live domain replaces WordPress, so use a subdomain first and back up.
 
 **Git:** `main` is deployable; one branch and pull request per milestone; CI runs lint, types, tests and build.
 **Backup:** daily encrypted `pg_dump` kept 30 days off-site plus provider point-in-time recovery; bucket versioning except for identity documents; restore rehearsed before launch.
