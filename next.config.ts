@@ -21,6 +21,9 @@ const config: NextConfig = {
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
   images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 60 * 60 * 24 },
+  // Shared hosting limits child processes: Turbopack's PostCSS process died there, so `npm run build`
+  // uses webpack, in one process, with a single page-generation worker.
+  experimental: { cpus: 1, webpackBuildWorker: false },
   async headers() {
     return [
       {
